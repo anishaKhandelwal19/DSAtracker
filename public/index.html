@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DSABuddy — Smart LeetCode Revision Tracker</title>
+  <meta name="description" content="Track your LeetCode solves, build spaced repetition schedules, and never forget an algorithm again.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+<!-- ── Loading Overlay ── -->
+<div id="loading-overlay" class="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text">Loading DSABuddy…</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     AUTH SCREEN
+══════════════════════════════════════════════════ -->
+<div id="auth-screen" class="hidden">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🧠</div>
+      <h1>DSABuddy</h1>
+    </div>
+    <p class="auth-tagline">Smart LeetCode revision tracker with spaced repetition</p>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tab-login" role="button">Sign In</div>
+      <div class="auth-tab" id="tab-register" role="button">Register</div>
+    </div>
+
+    <!-- Login Form -->
+    <form class="auth-form" id="login-form">
+      <div class="form-group">
+        <label class="form-label" for="login-email">Email</label>
+        <input type="email" id="login-email" placeholder="you@example.com" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="login-password">Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password">
+      </div>
+      <div class="auth-error" id="login-error"></div>
+      <button type="submit" class="btn-primary">Sign In</button>
+    </form>
+
+    <!-- Register Form -->
+    <form class="auth-form hidden" id="register-form">
+      <div class="form-group">
+        <label class="form-label" for="reg-email">Email</label>
+        <input type="email" id="reg-email" placeholder="you@example.com" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="reg-password">Password</label>
+        <input type="password" id="reg-password" placeholder="Min 6 characters" required autocomplete="new-password">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="reg-confirm">Confirm Password</label>
+        <input type="password" id="reg-confirm" placeholder="Repeat password" required autocomplete="new-password">
+      </div>
+      <div class="auth-error" id="register-error"></div>
+      <button type="submit" class="btn-primary">Create Account</button>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     MAIN APP
+══════════════════════════════════════════════════ -->
+<div id="app" class="hidden">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🧠</div>
+      <div class="sidebar-logo-text">DSABuddy</div>
+    </div>
+
+    <div class="sidebar-stats">
+      <div class="stat-chip">
+        <span class="stat-chip-val" id="stat-streak">0</span>
+        <span class="stat-chip-label">Streak</span>
+      </div>
+      <div class="stat-chip">
+        <span class="stat-chip-val" id="stat-total">0</span>
+        <span class="stat-chip-label">Solved</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-item active" data-page="home" role="button">
+        <span class="nav-icon">📅</span> Calendar
+        <span class="nav-badge amber hidden" id="nav-badge-overdue">0</span>
+      </div>
+      <div class="nav-item" data-page="categories" role="button">
+        <span class="nav-icon">📚</span> Categories
+      </div>
+      <div class="nav-item" data-page="weak" role="button">
+        <span class="nav-icon">⭐</span> Weak Questions
+        <span class="nav-badge hidden" id="nav-badge-weak">0</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="user-chip">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div class="user-email" id="user-email-display">Loading…</div>
+        <button class="logout-btn" id="logout-btn" title="Logout">⏏</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main Content ── -->
+  <main class="main-content">
+
+    <!-- Home / Calendar Page -->
+    <section id="page-home" class="page active">
+      <div class="page-header">
+        <h1 class="page-title">📅 Calendar</h1>
+        <p class="page-subtitle">Your daily solve log and revision schedule</p>
+      </div>
+
+      <div class="calendar-nav">
+        <button class="cal-nav-btn" id="cal-prev" aria-label="Previous month">‹</button>
+        <div class="cal-month-label" id="cal-month-label">June 2026</div>
+        <button class="cal-nav-btn" id="cal-next" aria-label="Next month">›</button>
+      </div>
+
+      <div class="cal-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#00e5a0"></div> Solved</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f0a500"></div> Revision Due</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#ff4757"></div> Overdue</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f39c12;box-shadow:0 0 4px rgba(243,156,18,0.6)"></div> Weak Question</div>
+      </div>
+
+      <div class="calendar-grid" id="cal-grid" role="grid"></div>
+    </section>
+
+    <!-- Categories Page -->
+    <section id="page-categories" class="page">
+      <div class="page-header">
+        <h1 class="page-title">📚 Categories</h1>
+        <p class="page-subtitle">Browse questions by topic and algorithm</p>
+      </div>
+      <div class="categories-grid" id="categories-list"></div>
+    </section>
+
+    <!-- Weak Questions Page -->
+    <section id="page-weak" class="page">
+      <div class="page-header">
+        <h1 class="page-title">⭐ Weak Questions</h1>
+        <p class="page-subtitle">Flagged for frequent revision — always due</p>
+      </div>
+      <div id="weak-list"></div>
+    </section>
+
+  </main>
+
+  <!-- ── FAB Add Button ── -->
+  <button class="fab" id="fab-add" aria-label="Add question" title="Add Question">+</button>
+
+  <!-- ── Bottom Nav (Mobile) ── -->
+  <nav class="bottom-nav" role="navigation">
+    <div class="bottom-nav-item active" data-page="home" role="button">
+      <span class="bottom-nav-icon">📅</span>
+      <span>Calendar</span>
+    </div>
+    <div class="bottom-nav-item" data-page="categories" role="button">
+      <span class="bottom-nav-icon">📚</span>
+      <span>Categories</span>
+    </div>
+    <div class="bottom-nav-item" data-page="weak" role="button">
+      <span class="bottom-nav-icon">⭐</span>
+      <span>Weak</span>
+    </div>
+  </nav>
+
+</div>
+
+<!-- ── Date Side Panel ── -->
+<div id="panel-overlay" class="side-panel-overlay" role="presentation"></div>
+<aside id="side-panel" class="side-panel" role="complementary">
+  <div class="panel-header">
+    <div class="panel-date" id="panel-date">Select a date</div>
+    <button class="panel-close" id="panel-close" aria-label="Close panel">✕</button>
+  </div>
+  <div class="panel-body" id="panel-body"></div>
+</aside>
+
+<!-- ── Add / Edit Modal ── -->
+<div id="modal-overlay" class="modal-overlay" role="dialog" aria-modal="true">
+  <div class="modal">
+    <!-- Populated dynamically by modal.js -->
+  </div>
+</div>
+
+<!-- ── Toast Notifications ── -->
+<div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+<!-- ── Favicon inline SVG ── -->
+<script>
+  const favicon = document.querySelector('link[rel="icon"]');
+  favicon.href = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🧠</text></svg>';
+</script>
+
+<!-- Scripts -->
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/calendar.js"></script>
+<script src="/js/categories.js"></script>
+<script src="/js/weak.js"></script>
+<script src="/js/modal.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

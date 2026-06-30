@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DSABuddy</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 320px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #161b22, #1c2128);
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, #00e5a0, #00b8a0);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .logo-text { font-size: 16px; font-weight: 800; }
+    .logo-sub { font-size: 10px; color: #8b949e; margin-top: 1px; }
+
+    .section { padding: 16px 20px; }
+
+    /* Logged out */
+    #login-section p {
+      font-size: 12px; color: #8b949e;
+      line-height: 1.5; margin-bottom: 14px;
+    }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { font-size: 11px; font-weight: 600; color: #8b949e; display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-group input {
+      width: 100%; padding: 8px 10px;
+      background: #161b22; border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 6px; color: #e6edf3; font-size: 13px;
+      outline: none;
+    }
+    .form-group input:focus { border-color: #00e5a0; box-shadow: 0 0 0 2px rgba(0,229,160,0.15); }
+
+    .btn {
+      width: 100%; padding: 9px;
+      background: linear-gradient(135deg, #00e5a0, #00c896);
+      color: #0d1117; font-weight: 700; font-size: 13px;
+      border: none; border-radius: 6px; cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary {
+      background: #1c2128; color: #8b949e;
+      border: 1px solid rgba(255,255,255,0.08); margin-top: 6px;
+    }
+    .btn-secondary:hover { color: #e6edf3; }
+
+    .error-msg {
+      font-size: 11px; color: #ff4757;
+      background: rgba(255,71,87,0.1); padding: 7px 10px;
+      border-radius: 6px; margin-top: 8px;
+      display: none;
+    }
+    .error-msg.show { display: block; }
+
+    /* Logged in */
+    .stat-row {
+      display: flex; gap: 8px; margin-bottom: 14px;
+    }
+    .stat-box {
+      flex: 1; background: #161b22;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px; padding: 10px;
+      text-align: center;
+    }
+    .stat-val { font-size: 20px; font-weight: 800; color: #00e5a0; display: block; }
+    .stat-lbl { font-size: 10px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .open-btn {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 14px;
+      background: rgba(0,229,160,0.08);
+      border: 1px solid rgba(0,229,160,0.2);
+      border-radius: 8px; cursor: pointer;
+      font-size: 13px; color: #00e5a0; font-weight: 600;
+      width: 100%; margin-bottom: 8px;
+    }
+    .open-btn:hover { background: rgba(0,229,160,0.15); }
+
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #00e5a0;
+      box-shadow: 0 0 6px rgba(0,229,160,0.6);
+      flex-shrink: 0;
+    }
+
+    .user-info { font-size: 11px; color: #484f58; text-align: center; margin-top: 8px; }
+
+    .divider { height: 1px; background: rgba(255,255,255,0.06); margin: 12px 0; }
+
+    .tracking-status {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: #8b949e;
+      padding: 8px 10px;
+      background: rgba(0,229,160,0.05);
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-icon">🧠</div>
+  <div>
+    <div class="logo-text">DSABuddy</div>
+    <div class="logo-sub">LeetCode Tracker</div>
+  </div>
+</div>
+
+<!-- Not logged in -->
+<div id="login-section" class="section">
+  <p>Sign in to start tracking your LeetCode solves automatically.</p>
+  <div class="form-group">
+    <label for="p-email">Email</label>
+    <input type="email" id="p-email" placeholder="you@example.com" autocomplete="email">
+  </div>
+  <div class="form-group">
+    <label for="p-password">Password</label>
+    <input type="password" id="p-password" placeholder="••••••••" autocomplete="current-password">
+  </div>
+  <div class="error-msg" id="p-error"></div>
+  <button class="btn" id="p-login-btn">Sign In</button>
+  <button class="btn btn-secondary" id="p-open-register">Create Account →</button>
+</div>
+
+<!-- Logged in -->
+<div id="loggedin-section" class="section" style="display:none">
+  <div class="stat-row">
+    <div class="stat-box">
+      <span class="stat-val" id="p-streak">–</span>
+      <span class="stat-lbl">🔥 Streak</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-val" id="p-total">–</span>
+      <span class="stat-lbl">Solved</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-val" id="p-due" style="color:#f0a500">–</span>
+      <span class="stat-lbl">Due Today</span>
+    </div>
+  </div>
+
+  <button class="open-btn" id="p-open-app">
+    <div class="status-dot"></div>
+    Open DSABuddy →
+  </button>
+
+  <div class="tracking-status">
+    <div class="status-dot"></div>
+    <span>Tracking active on leetcode.com</span>
+  </div>
+
+  <div class="divider"></div>
+  <div class="user-info" id="p-user-email">Loading…</div>
+  <button class="btn btn-secondary" id="p-logout" style="margin-top:8px">Sign Out</button>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
